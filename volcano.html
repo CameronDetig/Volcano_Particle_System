@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+
+<title>Project_1_Particle_Simulation</title>
+
+<script id="vertex-shader" type="x-shader/x-vertex">
+attribute vec4 vPosition;
+attribute float vStartFrame;
+attribute vec3 vVelocity;
+attribute float vAcceleration;
+attribute vec4 vColor;
+
+uniform mat4 worldToNDCMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 modelToWorldMatrix;
+uniform mat4 translateMatrix;
+uniform mat4 rotateMatrix;
+
+uniform int currentFrame;
+
+// varying type color variable to send to the fragment shader
+varying vec4 fColor;
+
+void main() {
+	gl_PointSize = 5.0;
+
+	float particleAge = float(currentFrame - int(vStartFrame));
+
+	vec4 animatedPosition = vPosition;
+	animatedPosition.x += particleAge * vVelocity.x;
+	animatedPosition.y += particleAge * vVelocity.y + vAcceleration * pow(particleAge, 2.0);
+	animatedPosition.z += particleAge * vVelocity.z;
+
+	gl_Position = worldToNDCMatrix * viewMatrix * modelToWorldMatrix * translateMatrix * rotateMatrix * animatedPosition;
+
+	fColor = vColor;
+}
+</script>
+
+<script id="fragment-shader" type="x-shader/x-fragment">
+
+precision mediump float;
+
+// vertex color coming from vertex shader
+varying vec4 fColor;
+
+void main() {
+    gl_FragColor = fColor;
+}
+
+</script>
+
+<script type="text/javascript" src="./common/utils.js"></script>
+<script type="text/javascript" src="./common/initShaders.js"></script>
+<script type="text/javascript" src="./common/mat_vec.js"></script>
+<script type="text/javascript" src="./volcano.js"></script>
+</head>  
+
+<body>
+
+
+
+<canvas id="gl-canvas" width="600" height="600">
+Oops ... your browser doesn't support the HTML5 canvas element
+</canvas>
+
+<br>
+<button id="Toggle_Volcano">Toggle Volcano</button>
+
+<style>
+.slider-parent-group {
+    display: flex;
+    gap: 40px;
+}
+.slider-child-group {
+    min-width: 150px;
+}
+.slide-container {
+    margin-bottom: 10px;
+}
+</style>
+
+<div class="slider-parent-group">
+    <div class="slider-child-group">
+		<p>Smoke:</p>
+        <p>Amount: <span id="smokeAmountValue"></span></p>
+        <div class="slide-container">
+            <input type="range" min="0" max="20" value="3" class="slider" id="smokeAmountSlider">
+        </div>
+
+        <p>Velocity: <span id="smokeVelocityValue"></span></p>
+        <div class="slide-container">
+            <input type="range" min="1" max="20" value="7" class="slider" id="smokeVelocitySlider">
+        </div>
+
+        <p>Spread: <span id="smokeSpreadValue"></span></p>
+        <div class="slide-container">
+            <input type="range" min="0" max="30" value="10" class="slider" id="smokeSpreadSlider">
+        </div>
+    </div>
+
+    <div class="slider-child-group">
+		<p>Embers:</p>
+        <p>Amount: <span id="embersAmountValue"></span></p>
+        <div class="slide-container">
+            <input type="range" min="0" max="20" value="3" class="slider" id="embersAmountSlider">
+        </div>
+
+        <p>Velocity: <span id="embersVelocityValue"></span></p>
+        <div class="slide-container">
+            <input type="range" min="1" max="20" value="10" class="slider" id="embersVelocitySlider">
+        </div>
+
+        <p>Spread: <span id="embersSpreadValue"></span></p>
+        <div class="slide-container">
+            <input type="range" min="0" max="60" value="30" class="slider" id="embersSpreadSlider">
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
